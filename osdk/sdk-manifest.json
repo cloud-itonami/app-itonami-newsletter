@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-newsletter-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiNewsletter",
+  "ontologySha256": "abc30fb8bef2809a6c9a1821ed0e3562ef6e82de16758d28ef041042955900bf",
+  "ontologyMetadataSha256": "074827cb78bc04d6f8bc8035d46ca374e34444827a34681f3360b6b054f4994f",
+  "sdkTreeSha256": "0856fe752b659326bdf3c590c80e00df76f9189172876b9786a18dad8df2b306",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "e4f1b4352dd9ad0d0ecd5b836f56b10555f5fc86181fcf2b0f671131b9513f96"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5adf81841c0d45db4a4f3279b7e23a3e7ad27d359f768b5439d3a5a7b7db86fa"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "01f7450cdf650c315880e37ac1ee2a026cd7dd26d6d7c9b3134a497d221311d1"
+    },
+    {
+      "path": "sdk/ontology/actions/archiveSection.ts",
+      "sha256": "cc30bcb068679a5b3433a7bdd732f1d73c9515af586088d5011fc6422d59dfb7"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluatePredicate.ts",
+      "sha256": "a596e1684729a928933a0c049d9faeec8d0eb2799a08afee7b6e8169d0b1d9dc"
+    },
+    {
+      "path": "sdk/ontology/actions/publishIssue.ts",
+      "sha256": "34c75efb47940b3b8fce9aed102b3162de12de43db78e7e26c703a9ad67e47f0"
+    },
+    {
+      "path": "sdk/ontology/actions/refreshAppview.ts",
+      "sha256": "1cc59396c91793c88a24f7be7852d42c725547e82fd93a1faabae796e2870ea6"
+    },
+    {
+      "path": "sdk/ontology/actions/registerCollection.ts",
+      "sha256": "440f409afd93418d6522132dca1b66c9cd53f936f994bfe1311b9baa74336f09"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "c6b489bba88a16da4641b945b315b7fe7b0090bf192bd18efd781193bde8406a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "807df640183b21938139f639863418f95fde0767012c2b4b7698da633cef874c"
+    },
+    {
+      "path": "sdk/ontology/objects/AppviewRecord.ts",
+      "sha256": "c54cfcf8c0e7b4dfde531992c512622528dc515becfb0f03fe68777a991f3a5d"
+    },
+    {
+      "path": "sdk/ontology/objects/ArchiveCollection.ts",
+      "sha256": "a180a11c7fc06d9c05fef432bce8806f8d8c7b8533c70ab4d5800761980028e7"
+    },
+    {
+      "path": "sdk/ontology/objects/NewsletterIssue.ts",
+      "sha256": "6d1d7b01a1de818db2778785414cbf3e102ff458e39e3acff6898085de655a0e"
+    },
+    {
+      "path": "sdk/ontology/objects/NewsletterSection.ts",
+      "sha256": "12de8e3b0b49d478a78774d253efacaad2b91b659b9a57e4165c68affb3e1f87"
+    },
+    {
+      "path": "sdk/ontology/objects/ValidationPredicate.ts",
+      "sha256": "e7e2119b76fc2a4e24e6f9cca22e3c3d50faf3bf937807b1f65db47875f5059f"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
