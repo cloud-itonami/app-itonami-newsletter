@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-newsletter
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.newsletterpublicarchive.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-newsletter")
+  (:iri-base "https://itonami.cloud/ns/newsletter-public-archive#")
+
+  (class :newsletter-public-archive/NewsletterIssue
+    (:extends [:kotoba/Resource])
+    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
+    (:primary-key :newsletter-public-archive/issueId)
+    (:required [:newsletter-public-archive/issueId :newsletter-public-archive/slug :newsletter-public-archive/title :newsletter-public-archive/publishedAt :newsletter-public-archive/issueNumber :newsletter-public-archive/isArchived :newsletter-public-archive/collectionId :newsletter-public-archive/predicateId :newsletter-public-archive/appviewId])
+    (:invariant "Every IssueRecord must have a valid slug matching the isSlug predicate and a non-null publishedAt timestamp.")
+    (:meaning "Core entity representing a published newsletter issue as an AT PDS record"))
+
+  (class :newsletter-public-archive/NewsletterSection
+    (:extends [:kotoba/Resource])
+    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
+    (:primary-key :newsletter-public-archive/sectionId)
+    (:required [:newsletter-public-archive/sectionId :newsletter-public-archive/heading :newsletter-public-archive/bodyContent :newsletter-public-archive/orderIndex :newsletter-public-archive/wordCount :newsletter-public-archive/hasFootnotes :newsletter-public-archive/issueId])
+    (:invariant "SectionRecord.orderIndex must be unique within its parent IssueRecord and start from 1.")
+    (:meaning "Child entity of IssueRecord representing a single section (節) within an issue"))
+
+  (class :newsletter-public-archive/ArchiveCollection
+    (:extends [:kotoba/Resource])
+    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
+    (:primary-key :newsletter-public-archive/collectionId)
+    (:required [:newsletter-public-archive/collectionId :newsletter-public-archive/collectionName :newsletter-public-archive/didSubject :newsletter-public-archive/totalIssues :newsletter-public-archive/isActive])
+    (:invariant "CollectionRecord.didSubject must conform to DID syntax and be unique across all collections.")
+    (:meaning "Top-level grouping entity that binds issues to a DID subject namespace"))
+
+  (class :newsletter-public-archive/ValidationPredicate
+    (:extends [:kotoba/Resource])
+    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
+    (:primary-key :newsletter-public-archive/predicateId)
+    (:required [:newsletter-public-archive/predicateId :newsletter-public-archive/predicateName :newsletter-public-archive/description :newsletter-public-archive/appliesToType :newsletter-public-archive/isStrict :newsletter-public-archive/lastEvaluatedAt])
+    (:invariant "PredicateDefinition.appliesToType must reference a known record type in the ontology.")
+    (:meaning "Validation rule entity that encodes kotoba predicates for record conformance checking"))
+
+  (class :newsletter-public-archive/AppviewRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
+    (:primary-key :newsletter-public-archive/appviewId)
+    (:required [:newsletter-public-archive/appviewId :newsletter-public-archive/viewName :newsletter-public-archive/sourceRecordType :newsletter-public-archive/renderedAt :newsletter-public-archive/isReadOnly :newsletter-public-archive/cacheDurationMs])
+    (:invariant "AppviewProjection.isReadOnly must always be true — no write operations are permitted through appview records.")
+    (:meaning "Read-only projection entity that surfaces records through the edge appview UI"))
+
+  (relation :newsletter-public-archive/issueContainsSection
+    (:from :newsletter-public-archive/NewsletterIssue)
+    (:to :newsletter-public-archive/NewsletterSection)
+    (:foreign-key :newsletter-public-archive/issueId))
+
+  (relation :newsletter-public-archive/collectionHoldsIssue
+    (:from :newsletter-public-archive/ArchiveCollection)
+    (:to :newsletter-public-archive/NewsletterIssue)
+    (:foreign-key :newsletter-public-archive/collectionId))
+
+  (relation :newsletter-public-archive/predicateValidatesRecord
+    (:from :newsletter-public-archive/ValidationPredicate)
+    (:to :newsletter-public-archive/NewsletterIssue)
+    (:foreign-key :newsletter-public-archive/predicateId))
+
+  (relation :newsletter-public-archive/appviewProjectsRecord
+    (:from :newsletter-public-archive/AppviewRecord)
+    (:to :newsletter-public-archive/NewsletterIssue)
+    (:foreign-key :newsletter-public-archive/appviewId))
+
+  (action :newsletter-public-archive/publish-issue
+    (:target :newsletter-public-archive/NewsletterIssue)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a newsletter issue as published and sets the publishedAt timestamp."))
+
+  (action :newsletter-public-archive/archive-section
+    (:target :newsletter-public-archive/NewsletterSection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a section as archived and removes it from active rendering."))
+
+  (action :newsletter-public-archive/register-collection
+    (:target :newsletter-public-archive/ArchiveCollection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates an archive collection record with its DID subject binding."))
+
+  (action :newsletter-public-archive/evaluate-predicate
+    (:target :newsletter-public-archive/ValidationPredicate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs a validation predicate against a target record and updates lastEvaluatedAt."))
+
+  (action :newsletter-public-archive/refresh-appview
+    (:target :newsletter-public-archive/AppviewRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a re-render of the appview projection and updates renderedAt timestamp."))
+
+)
