@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { NewsletterIssue } from './NewsletterIssue.js';
+import type { NewsletterSection } from './NewsletterSection.js';
+import type { AppviewRecord } from './AppviewRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,32 @@ import type {
 
 export namespace ValidationPredicate {
   export type PropertyKeys =
-    | 'appliesToType'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'description'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isStrict'
     | 'lastEvaluatedAt'
-    | 'predicateId'
+    | 'ontologyVerificationState'
     | 'predicateName'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly validatedIssues: NewsletterIssue.ObjectSet;
+    readonly evaluatingAppviews: AppviewRecord.ObjectSet;
+    readonly validatedSection: $SingleLinkAccessor<NewsletterSection>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppliesToType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appliesToType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +53,15 @@ export namespace ValidationPredicate {
     /**
      *   property status: active
      *
-     *   display name: 'Description'
-     */
-    readonly description: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +77,33 @@ export namespace ValidationPredicate {
     /**
      *   property status: active
      *
-     *   display name: 'IsStrict'
-     */
-    readonly isStrict: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastEvaluatedAt'
      */
     readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PredicateId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly predicateId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PredicateName'
      */
     readonly predicateName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +137,16 @@ export interface ValidationPredicate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ValidationPredicate';
-  primaryKeyApiName: 'predicateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ValidationPredicate.ObjectSet;
     props: ValidationPredicate.Props;
     linksType: ValidationPredicate.Links;
     strictProps: ValidationPredicate.StrictProps;
-    requiredProps: 'predicateId';
+    requiredProps: 'entityId';
     apiName: 'ValidationPredicate';
-    description: 'A kotoba validation predicate definition (e.g. isSlug, isU) used to verify record conformance.';
+    description: 'A rule that governs admission of newsletter content into the archive, binding VALIDATE_ONLY to VALIDATE_AND_EXECUTE modes.';
     displayName: 'Validation Predicate';
     icon: {
       type: 'blueprint';
@@ -146,24 +155,25 @@ export interface ValidationPredicate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatedIssues: $ObjectMetadata.Link<NewsletterIssue, true>;
+      evaluatingAppviews: $ObjectMetadata.Link<AppviewRecord, true>;
+      validatedSection: $ObjectMetadata.Link<NewsletterSection, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'predicateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AppliesToType'
+       *   display name: 'CanonicalTargetId'
        */
-      appliesToType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +183,15 @@ export interface ValidationPredicate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Description'
-       */
-      description: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +207,33 @@ export interface ValidationPredicate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsStrict'
-       */
-      isStrict: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastEvaluatedAt'
        */
       lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PredicateId'
+       *   display name: 'OntologyVerificationState'
        */
-      predicateId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PredicateName'
        */
       predicateName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +249,7 @@ export interface ValidationPredicate extends $ObjectTypeDefinition {
     };
     rid: 'ri.ValidationPredicate';
     status: 'ACTIVE';
-    titleProperty: 'predicateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +259,7 @@ export const ValidationPredicate = {
   type: 'object',
   apiName: 'ValidationPredicate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'predicateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ValidationPredicate',

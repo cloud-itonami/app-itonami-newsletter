@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishIssue {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appviewId: {
-      displayName: 'AppviewId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    collectionId: {
-      displayName: 'CollectionId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -34,6 +28,12 @@ export namespace publishIssue {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,20 +53,14 @@ export namespace publishIssue {
       nullable: true;
       type: 'boolean';
     };
-    issueId: {
-      displayName: 'IssueId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     issueNumber: {
       displayName: 'IssueNumber';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
-    predicateId: {
-      displayName: 'PredicateId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -77,10 +71,10 @@ export namespace publishIssue {
       nullable: false;
       type: 'timestamp';
     };
-    slug: {
-      displayName: 'Slug';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     title: {
@@ -101,19 +95,25 @@ export namespace publishIssue {
       nullable: false;
       type: 'string';
     };
+    wordCount: {
+      displayName: 'WordCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
   };
 
   /**
-   * Marks a newsletter issue as published and sets the publishedAt timestamp.
+   * Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live.
    */
   export interface Params {
-    readonly appviewId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly collectionId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -121,27 +121,27 @@ export namespace publishIssue {
 
     readonly isArchived?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly issueId: ActionParam.PrimitiveType<'string'>;
+    readonly issueNumber: ActionParam.PrimitiveType<'integer'>;
 
-    readonly issueNumber?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly predicateId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly slug: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wordCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a newsletter issue as published and sets the publishedAt timestamp.
+     * Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishIssue.Params,
@@ -156,32 +156,32 @@ export namespace publishIssue {
 }
 
 /**
- * Marks a newsletter issue as published and sets the publishedAt timestamp.
+ * Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [appviewId]
- * @param {ActionParam.PrimitiveType<"string">} [collectionId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isArchived]
- * @param {ActionParam.PrimitiveType<"string">} issueId
- * @param {ActionParam.PrimitiveType<"integer">} [issueNumber]
- * @param {ActionParam.PrimitiveType<"string">} [predicateId]
+ * @param {ActionParam.PrimitiveType<"integer">} issueNumber
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
- * @param {ActionParam.PrimitiveType<"string">} slug
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [wordCount]
  */
 export interface publishIssue extends ActionDefinition<publishIssue.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishIssue';
-    description: 'Marks a newsletter issue as published and sets the publishedAt timestamp.';
+    description: 'Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live.';
     displayName: 'Publish Issue';
     modifiedEntities: {
       NewsletterIssue: {

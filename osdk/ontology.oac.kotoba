@@ -2,102 +2,126 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.newsletterpublicarchive.ontology
+(ontology cloud.itonami.newsletterarchive.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-newsletter")
-  (:iri-base "https://itonami.cloud/ns/newsletter-public-archive#")
+  (:iri-base "https://itonami.cloud/ns/newsletter-archive#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :newsletter-public-archive/NewsletterIssue
+  (class :newsletter-archive/NewsletterIssue
     (:extends [:kotoba/Resource])
-    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
-    (:primary-key :newsletter-public-archive/issueId)
-    (:required [:newsletter-public-archive/issueId :newsletter-public-archive/slug :newsletter-public-archive/title :newsletter-public-archive/publishedAt :newsletter-public-archive/issueNumber :newsletter-public-archive/isArchived :newsletter-public-archive/collectionId :newsletter-public-archive/predicateId :newsletter-public-archive/appviewId])
-    (:invariant "Every IssueRecord must have a valid slug matching the isSlug predicate and a non-null publishedAt timestamp.")
-    (:meaning "Core entity representing a published newsletter issue as an AT PDS record"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :newsletter-archive/entityId)
+    (:required [:newsletter-archive/entityId :newsletter-archive/issueNumber :newsletter-archive/title :newsletter-archive/publishedAt :newsletter-archive/isArchived :newsletter-archive/wordCount])
+    (:invariant "An issue must have at least one NewsletterSection before it can transition to published state.")
+    (:meaning "Governs the state transitions of a NewsletterIssue from draft through publication to archival."))
 
-  (class :newsletter-public-archive/NewsletterSection
+  (class :newsletter-archive/NewsletterSection
     (:extends [:kotoba/Resource])
-    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
-    (:primary-key :newsletter-public-archive/sectionId)
-    (:required [:newsletter-public-archive/sectionId :newsletter-public-archive/heading :newsletter-public-archive/bodyContent :newsletter-public-archive/orderIndex :newsletter-public-archive/wordCount :newsletter-public-archive/hasFootnotes :newsletter-public-archive/issueId])
-    (:invariant "SectionRecord.orderIndex must be unique within its parent IssueRecord and start from 1.")
-    (:meaning "Child entity of IssueRecord representing a single section (節) within an issue"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :newsletter-archive/entityId)
+    (:required [:newsletter-archive/entityId :newsletter-archive/sectionOrder :newsletter-archive/heading :newsletter-archive/contentDigest :newsletter-archive/charCount :newsletter-archive/isDraft])
+    (:invariant "A NewsletterSection's contentDigest must match the SHA-256 of its stored content before admission.")
+    (:meaning "Ensures content integrity of NewsletterSection records via digest verification."))
 
-  (class :newsletter-public-archive/ArchiveCollection
+  (class :newsletter-archive/ValidationPredicate
     (:extends [:kotoba/Resource])
-    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
-    (:primary-key :newsletter-public-archive/collectionId)
-    (:required [:newsletter-public-archive/collectionId :newsletter-public-archive/collectionName :newsletter-public-archive/didSubject :newsletter-public-archive/totalIssues :newsletter-public-archive/isActive])
-    (:invariant "CollectionRecord.didSubject must conform to DID syntax and be unique across all collections.")
-    (:meaning "Top-level grouping entity that binds issues to a DID subject namespace"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :newsletter-archive/entityId)
+    (:required [:newsletter-archive/entityId :newsletter-archive/predicateName :newsletter-archive/lastEvaluatedAt :newsletter-archive/statusLabel])
+    (:invariant "A ValidationPredicate with egressPermitted=false must block VALIDATE_AND_EXECUTE mode transitions.")
+    (:meaning "Controls whether a ValidationPredicate permits or blocks section admission into the archive."))
 
-  (class :newsletter-public-archive/ValidationPredicate
+  (class :newsletter-archive/AppviewRecord
     (:extends [:kotoba/Resource])
-    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
-    (:primary-key :newsletter-public-archive/predicateId)
-    (:required [:newsletter-public-archive/predicateId :newsletter-public-archive/predicateName :newsletter-public-archive/description :newsletter-public-archive/appliesToType :newsletter-public-archive/isStrict :newsletter-public-archive/lastEvaluatedAt])
-    (:invariant "PredicateDefinition.appliesToType must reference a known record type in the ontology.")
-    (:meaning "Validation rule entity that encodes kotoba predicates for record conformance checking"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :newsletter-archive/entityId)
+    (:required [:newsletter-archive/entityId :newsletter-archive/appviewId :newsletter-archive/renderedAt :newsletter-archive/isLive :newsletter-archive/cacheTtlSeconds :newsletter-archive/coverageRatio])
+    (:invariant "An AppviewRecord's renderedAt must not be older than the publishedAt of any linked NewsletterIssue.")
+    (:meaning "Maintains consistency between AppviewRecord projections and their source NewsletterIssue data."))
 
-  (class :newsletter-public-archive/AppviewRecord
+  (class :newsletter-archive/ArchiveCollection
     (:extends [:kotoba/Resource])
-    (:implements [:newsletter-public-archive/DomainGovernedArtifact])
-    (:primary-key :newsletter-public-archive/appviewId)
-    (:required [:newsletter-public-archive/appviewId :newsletter-public-archive/viewName :newsletter-public-archive/sourceRecordType :newsletter-public-archive/renderedAt :newsletter-public-archive/isReadOnly :newsletter-public-archive/cacheDurationMs])
-    (:invariant "AppviewProjection.isReadOnly must always be true — no write operations are permitted through appview records.")
-    (:meaning "Read-only projection entity that surfaces records through the edge appview UI"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :newsletter-archive/entityId)
+    (:required [:newsletter-archive/entityId :newsletter-archive/collectionName :newsletter-archive/registeredAt :newsletter-archive/issueCount :newsletter-archive/isActive :newsletter-archive/storageBytes])
+    (:invariant "An ArchiveCollection's issueCount must equal the count of linked NewsletterIssue records with isArchived=true.")
+    (:meaning "Enforces that ArchiveCollection membership is governed by registration and archival actions only."))
 
-  (relation :newsletter-public-archive/issueContainsSection
-    (:from :newsletter-public-archive/NewsletterIssue)
-    (:to :newsletter-public-archive/NewsletterSection)
-    (:foreign-key :newsletter-public-archive/issueId))
+  (relation :newsletter-archive/issueContainsSection
+    (:from :newsletter-archive/NewsletterIssue)
+    (:to :newsletter-archive/NewsletterSection)
+    (:foreign-key :newsletter-archive/entityId))
 
-  (relation :newsletter-public-archive/collectionHoldsIssue
-    (:from :newsletter-public-archive/ArchiveCollection)
-    (:to :newsletter-public-archive/NewsletterIssue)
-    (:foreign-key :newsletter-public-archive/collectionId))
+  (relation :newsletter-archive/sectionValidatedByPredicate
+    (:from :newsletter-archive/NewsletterSection)
+    (:to :newsletter-archive/ValidationPredicate)
+    (:foreign-key :newsletter-archive/entityId))
 
-  (relation :newsletter-public-archive/predicateValidatesRecord
-    (:from :newsletter-public-archive/ValidationPredicate)
-    (:to :newsletter-public-archive/NewsletterIssue)
-    (:foreign-key :newsletter-public-archive/predicateId))
+  (relation :newsletter-archive/issueProjectedByAppview
+    (:from :newsletter-archive/NewsletterIssue)
+    (:to :newsletter-archive/AppviewRecord)
+    (:foreign-key :newsletter-archive/entityId))
 
-  (relation :newsletter-public-archive/appviewProjectsRecord
-    (:from :newsletter-public-archive/AppviewRecord)
-    (:to :newsletter-public-archive/NewsletterIssue)
-    (:foreign-key :newsletter-public-archive/appviewId))
+  (relation :newsletter-archive/collectionArchivesIssue
+    (:from :newsletter-archive/ArchiveCollection)
+    (:to :newsletter-archive/NewsletterIssue)
+    (:foreign-key :newsletter-archive/entityId))
 
-  (action :newsletter-public-archive/publish-issue
-    (:target :newsletter-public-archive/NewsletterIssue)
+  (relation :newsletter-archive/predicateEvaluatedByAppview
+    (:from :newsletter-archive/ValidationPredicate)
+    (:to :newsletter-archive/AppviewRecord)
+    (:foreign-key :newsletter-archive/entityId))
+
+  (cross-relation :newsletter-archive/newsletterArchiveToRepositoryAnchor
+    (:from :newsletter-archive/NewsletterIssue)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :newsletter-archive/repositoryAnchorId))
+
+  (cross-relation :newsletter-archive/newsletterArchiveToCanonicalParent
+    (:from :newsletter-archive/NewsletterIssue)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :newsletter-archive/canonicalTargetId))
+
+  (action :newsletter-archive/publish-issue
+    (:target :newsletter-archive/NewsletterIssue)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a newsletter issue as published and sets the publishedAt timestamp."))
+    (:meaning "Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live."))
 
-  (action :newsletter-public-archive/archive-section
-    (:target :newsletter-public-archive/NewsletterSection)
+  (action :newsletter-archive/archive-section
+    (:target :newsletter-archive/NewsletterSection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flags a section as archived and removes it from active rendering."))
+    (:meaning "Moves a section into the archive state, computing its content digest and marking it non-draft."))
 
-  (action :newsletter-public-archive/register-collection
-    (:target :newsletter-public-archive/ArchiveCollection)
+  (action :newsletter-archive/evaluate-predicate
+    (:target :newsletter-archive/ValidationPredicate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates an archive collection record with its DID subject binding."))
+    (:meaning "Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode."))
 
-  (action :newsletter-public-archive/evaluate-predicate
-    (:target :newsletter-public-archive/ValidationPredicate)
+  (action :newsletter-archive/refresh-appview
+    (:target :newsletter-archive/AppviewRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs a validation predicate against a target record and updates lastEvaluatedAt."))
+    (:meaning "Triggers a re-render of the appview projection, updating renderedAt and cache metrics."))
 
-  (action :newsletter-public-archive/refresh-appview
-    (:target :newsletter-public-archive/AppviewRecord)
+  (action :newsletter-archive/register-collection
+    (:target :newsletter-archive/ArchiveCollection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers a re-render of the appview projection and updates renderedAt timestamp."))
+    (:meaning "Registers a new archive collection and initializes its issue count and storage tracking."))
 
 )

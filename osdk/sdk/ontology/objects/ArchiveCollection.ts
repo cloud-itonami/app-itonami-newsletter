@@ -17,29 +17,33 @@ import type {
 
 export namespace ArchiveCollection {
   export type PropertyKeys =
-    | 'collectionId'
+    | 'canonicalTargetId'
     | 'collectionName'
     | 'createdAt'
-    | 'didSubject'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'totalIssues'
+    | 'issueCount'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'storageBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly issues: NewsletterIssue.ObjectSet;
+    readonly archivedIssues: NewsletterIssue.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly collectionId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +59,15 @@ export namespace ArchiveCollection {
     /**
      *   property status: active
      *
-     *   display name: 'DidSubject'
-     */
-    readonly didSubject: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -85,9 +89,33 @@ export namespace ArchiveCollection {
     /**
      *   property status: active
      *
-     *   display name: 'TotalIssues'
+     *   display name: 'IssueCount'
      */
-    readonly totalIssues: $PropType['integer'] | undefined;
+    readonly issueCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBytes'
+     */
+    readonly storageBytes: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface ArchiveCollection extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ArchiveCollection';
-  primaryKeyApiName: 'collectionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ArchiveCollection.ObjectSet;
     props: ArchiveCollection.Props;
     linksType: ArchiveCollection.Links;
     strictProps: ArchiveCollection.StrictProps;
-    requiredProps: 'collectionId';
+    requiredProps: 'entityId';
     apiName: 'ArchiveCollection';
-    description: 'Top-level collection record that groups newsletter issues under a named archive namespace.';
+    description: 'A named collection grouping newsletter issues for archival and retrieval purposes.';
     displayName: 'Archive Collection';
     icon: {
       type: 'blueprint';
@@ -139,24 +167,24 @@ export interface ArchiveCollection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      issues: $ObjectMetadata.Link<NewsletterIssue, true>;
+      archivedIssues: $ObjectMetadata.Link<NewsletterIssue, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'collectionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionId'
+       *   display name: 'CanonicalTargetId'
        */
-      collectionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +200,15 @@ export interface ArchiveCollection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DidSubject'
-       */
-      didSubject: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +230,33 @@ export interface ArchiveCollection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalIssues'
+       *   display name: 'IssueCount'
        */
-      totalIssues: $PropertyDef<'integer', 'nullable', 'single'>;
+      issueCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBytes'
+       */
+      storageBytes: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface ArchiveCollection extends $ObjectTypeDefinition {
     };
     rid: 'ri.ArchiveCollection';
     status: 'ACTIVE';
-    titleProperty: 'collectionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const ArchiveCollection = {
   type: 'object',
   apiName: 'ArchiveCollection',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'collectionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ArchiveCollection',

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { NewsletterIssue } from './NewsletterIssue.js';
+import type { ValidationPredicate } from './ValidationPredicate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,21 +18,24 @@ import type {
 
 export namespace NewsletterSection {
   export type PropertyKeys =
-    | 'bodyContent'
+    | 'canonicalTargetId'
+    | 'charCount'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasFootnotes'
     | 'heading'
-    | 'issueId'
-    | 'orderIndex'
-    | 'sectionId'
+    | 'isDraft'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sectionOrder'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wordCount';
+    | 'validationDigest';
 
   export interface Links {
+    readonly applyingPredicates: ValidationPredicate.ObjectSet;
     readonly parentIssue: $SingleLinkAccessor<NewsletterIssue>;
   }
 
@@ -39,9 +43,21 @@ export namespace NewsletterSection {
     /**
      *   property status: active
      *
-     *   display name: 'BodyContent'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bodyContent: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CharCount'
+     */
+    readonly charCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentDigest'
+     */
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,6 +73,12 @@ export namespace NewsletterSection {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -69,33 +91,33 @@ export namespace NewsletterSection {
     /**
      *   property status: active
      *
-     *   display name: 'HasFootnotes'
-     */
-    readonly hasFootnotes: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'Heading'
      */
     readonly heading: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssueId'
+     *   display name: 'IsDraft'
      */
-    readonly issueId: $PropType['string'] | undefined;
+    readonly isDraft: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderIndex'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly orderIndex: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SectionId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sectionId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SectionOrder'
+     */
+    readonly sectionOrder: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -108,12 +130,6 @@ export namespace NewsletterSection {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WordCount'
-     */
-    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -135,16 +151,16 @@ export interface NewsletterSection extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'NewsletterSection';
-  primaryKeyApiName: 'sectionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: NewsletterSection.ObjectSet;
     props: NewsletterSection.Props;
     linksType: NewsletterSection.Links;
     strictProps: NewsletterSection.StrictProps;
-    requiredProps: 'sectionId';
+    requiredProps: 'entityId';
     apiName: 'NewsletterSection';
-    description: 'A section (節) within a newsletter issue, stored as an AT PDS record and validated against kotoba predicates.';
+    description: 'A single section (setsu) within a newsletter issue, containing editorial content blocks and metadata.';
     displayName: 'Newsletter Section';
     icon: {
       type: 'blueprint';
@@ -153,24 +169,37 @@ export interface NewsletterSection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      applyingPredicates: $ObjectMetadata.Link<ValidationPredicate, true>;
       parentIssue: $ObjectMetadata.Link<NewsletterIssue, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sectionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BodyContent'
+       *   display name: 'CanonicalTargetId'
        */
-      bodyContent: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CharCount'
+       */
+      charCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentDigest'
+       */
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +215,12 @@ export interface NewsletterSection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -198,33 +233,33 @@ export interface NewsletterSection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasFootnotes'
-       */
-      hasFootnotes: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'Heading'
        */
       heading: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssueId'
+       *   display name: 'IsDraft'
        */
-      issueId: $PropertyDef<'string', 'nullable', 'single'>;
+      isDraft: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderIndex'
+       *   display name: 'OntologyVerificationState'
        */
-      orderIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SectionId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sectionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SectionOrder'
+       */
+      sectionOrder: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,16 +272,10 @@ export interface NewsletterSection extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WordCount'
-       */
-      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.NewsletterSection';
     status: 'ACTIVE';
-    titleProperty: 'sectionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +285,7 @@ export const NewsletterSection = {
   type: 'object',
   apiName: 'NewsletterSection',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sectionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.NewsletterSection',
