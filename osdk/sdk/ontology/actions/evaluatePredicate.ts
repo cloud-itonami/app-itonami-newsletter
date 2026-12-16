@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluatePredicate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appliesToType: {
-      displayName: 'AppliesToType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,17 +23,17 @@ export namespace evaluatePredicate {
       nullable: false;
       type: 'timestamp';
     };
-    description: {
-      displayName: 'Description';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,26 +47,32 @@ export namespace evaluatePredicate {
       nullable: false;
       type: 'string';
     };
-    isStrict: {
-      displayName: 'IsStrict';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     lastEvaluatedAt: {
       displayName: 'LastEvaluatedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    predicateId: {
-      displayName: 'PredicateId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     predicateName: {
       displayName: 'PredicateName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +92,30 @@ export namespace evaluatePredicate {
   };
 
   /**
-   * Runs a validation predicate against a target record and updates lastEvaluatedAt.
+   * Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode.
    */
   export interface Params {
-    readonly appliesToType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly description: ActionParam.PrimitiveType<'string'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isStrict?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastEvaluatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastEvaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly predicateId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly predicateName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace evaluatePredicate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs a validation predicate against a target record and updates lastEvaluatedAt.
+     * Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluatePredicate.Params,
@@ -132,29 +140,30 @@ export namespace evaluatePredicate {
 }
 
 /**
- * Runs a validation predicate against a target record and updates lastEvaluatedAt.
+ * Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} appliesToType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} description
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isStrict]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastEvaluatedAt]
- * @param {ActionParam.PrimitiveType<"string">} predicateId
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastEvaluatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} predicateName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluatePredicate extends ActionDefinition<evaluatePredicate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluatePredicate';
-    description: 'Runs a validation predicate against a target record and updates lastEvaluatedAt.';
+    description: 'Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode.';
     displayName: 'Evaluate Predicate';
     modifiedEntities: {
       ValidationPredicate: {

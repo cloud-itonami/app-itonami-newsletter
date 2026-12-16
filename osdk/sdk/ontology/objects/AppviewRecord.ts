@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { NewsletterIssue } from './NewsletterIssue.js';
+import type { ValidationPredicate } from './ValidationPredicate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +19,24 @@ import type {
 export namespace AppviewRecord {
   export type PropertyKeys =
     | 'appviewId'
-    | 'cacheDurationMs'
+    | 'cacheTtlSeconds'
+    | 'canonicalTargetId'
+    | 'coverageRatio'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReadOnly'
+    | 'isLive'
+    | 'ontologyVerificationState'
     | 'renderedAt'
-    | 'sourceRecordType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'viewName';
+    | 'validationDigest';
 
   export interface Links {
-    readonly projectedIssues: NewsletterIssue.ObjectSet;
+    readonly evaluatedPredicate: $SingleLinkAccessor<ValidationPredicate>;
+    readonly projectedIssue: $SingleLinkAccessor<NewsletterIssue>;
   }
 
   export interface Props {
@@ -40,13 +45,25 @@ export namespace AppviewRecord {
      *
      *   display name: 'AppviewId'
      */
-    readonly appviewId: $PropType['string'];
+    readonly appviewId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CacheDurationMs'
+     *   display name: 'CacheTtlSeconds'
      */
-    readonly cacheDurationMs: $PropType['integer'] | undefined;
+    readonly cacheTtlSeconds: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageRatio'
+     */
+    readonly coverageRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +79,12 @@ export namespace AppviewRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,9 +97,15 @@ export namespace AppviewRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsReadOnly'
+     *   display name: 'IsLive'
      */
-    readonly isReadOnly: $PropType['boolean'] | undefined;
+    readonly isLive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +115,9 @@ export namespace AppviewRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SourceRecordType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceRecordType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +130,6 @@ export namespace AppviewRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ViewName'
-     */
-    readonly viewName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +151,16 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AppviewRecord';
-  primaryKeyApiName: 'appviewId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AppviewRecord.ObjectSet;
     props: AppviewRecord.Props;
     linksType: AppviewRecord.Links;
     strictProps: AppviewRecord.StrictProps;
-    requiredProps: 'appviewId';
+    requiredProps: 'entityId';
     apiName: 'AppviewRecord';
-    description: 'A read-only appview projection record surfaced from the edge appview for UI consumption.';
+    description: 'A read-only projection record surfaced by the edge appview, representing the public-facing view of newsletter content.';
     displayName: 'Appview Record';
     icon: {
       type: 'blueprint';
@@ -146,16 +169,17 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      projectedIssues: $ObjectMetadata.Link<NewsletterIssue, true>;
+      evaluatedPredicate: $ObjectMetadata.Link<ValidationPredicate, false>;
+      projectedIssue: $ObjectMetadata.Link<NewsletterIssue, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'appviewId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -163,13 +187,25 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
        *
        *   display name: 'AppviewId'
        */
-      appviewId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      appviewId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CacheDurationMs'
+       *   display name: 'CacheTtlSeconds'
        */
-      cacheDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      cacheTtlSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageRatio'
+       */
+      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +221,12 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,9 +239,15 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReadOnly'
+       *   display name: 'IsLive'
        */
-      isReadOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +257,9 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceRecordType'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceRecordType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +272,10 @@ export interface AppviewRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ViewName'
-       */
-      viewName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AppviewRecord';
     status: 'ACTIVE';
-    titleProperty: 'appviewId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const AppviewRecord = {
   type: 'object',
   apiName: 'AppviewRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'appviewId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AppviewRecord',

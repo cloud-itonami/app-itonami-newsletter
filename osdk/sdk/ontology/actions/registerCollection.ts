@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerCollection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    collectionId: {
-      displayName: 'CollectionId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     collectionName: {
@@ -29,17 +29,17 @@ export namespace registerCollection {
       nullable: false;
       type: 'timestamp';
     };
-    didSubject: {
-      displayName: 'DidSubject';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,11 +59,35 @@ export namespace registerCollection {
       nullable: true;
       type: 'boolean';
     };
-    totalIssues: {
-      displayName: 'TotalIssues';
+    issueCount: {
+      displayName: 'IssueCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    storageBytes: {
+      displayName: 'StorageBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,18 +104,18 @@ export namespace registerCollection {
   };
 
   /**
-   * Creates or updates an archive collection record with its DID subject binding.
+   * Registers a new archive collection and initializes its issue count and storage tracking.
    */
   export interface Params {
-    readonly collectionId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly collectionName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly didSubject: ActionParam.PrimitiveType<'string'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -99,7 +123,15 @@ export namespace registerCollection {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly totalIssues: ActionParam.PrimitiveType<'integer'>;
+    readonly issueCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly storageBytes?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerCollection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates or updates an archive collection record with its DID subject binding.
+     * Registers a new archive collection and initializes its issue count and storage tracking.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerCollection.Params,
@@ -124,28 +156,32 @@ export namespace registerCollection {
 }
 
 /**
- * Creates or updates an archive collection record with its DID subject binding.
+ * Registers a new archive collection and initializes its issue count and storage tracking.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} collectionId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} collectionName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} didSubject
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"integer">} totalIssues
+ * @param {ActionParam.PrimitiveType<"integer">} issueCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [storageBytes]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerCollection extends ActionDefinition<registerCollection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerCollection';
-    description: 'Creates or updates an archive collection record with its DID subject binding.';
+    description: 'Registers a new archive collection and initializes its issue count and storage tracking.';
     displayName: 'Register Collection';
     modifiedEntities: {
       ArchiveCollection: {

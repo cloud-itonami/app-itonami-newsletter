@@ -2,7 +2,7 @@
   "actionTypes": {
     "archive-section": {
       "apiName": "archive-section",
-      "description": "Flags a section as archived and removes it from active rendering.",
+      "description": "Moves a section into the archive state, computing its content digest and marking it non-draft.",
       "displayName": "Archive Section",
       "operations": [
         {
@@ -11,12 +11,30 @@
         }
       ],
       "parameters": {
-        "bodyContent": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BodyContent",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "charCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CharCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -35,6 +53,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -100,15 +127,6 @@
             }
           }
         },
-        "hasFootnotes": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HasFootnotes",
-          "required": false,
-          "typeClasses": []
-        },
         "heading": {
           "dataType": {
             "type": "string"
@@ -118,30 +136,39 @@
           "required": true,
           "typeClasses": []
         },
-        "issueId": {
+        "isDraft": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsDraft",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IssueId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "orderIndex": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sectionOrder": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "OrderIndex",
-          "required": true,
-          "typeClasses": []
-        },
-        "sectionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SectionId",
+          "displayName": "SectionOrder",
           "required": true,
           "typeClasses": []
         },
@@ -162,15 +189,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "wordCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "WordCount",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.archive-section",
@@ -178,7 +196,7 @@
     },
     "evaluate-predicate": {
       "apiName": "evaluate-predicate",
-      "description": "Runs a validation predicate against a target record and updates lastEvaluatedAt.",
+      "description": "Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode.",
       "displayName": "Evaluate Predicate",
       "operations": [
         {
@@ -187,13 +205,13 @@
         }
       ],
       "parameters": {
-        "appliesToType": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AppliesToType",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -205,21 +223,21 @@
           "required": true,
           "typeClasses": []
         },
-        "description": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Description",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -285,31 +303,22 @@
             }
           }
         },
-        "isStrict": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsStrict",
-          "required": false,
-          "typeClasses": []
-        },
         "lastEvaluatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "LastEvaluatedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "predicateId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PredicateId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "predicateName": {
@@ -318,6 +327,24 @@
           },
           "description": "",
           "displayName": "PredicateName",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -345,7 +372,7 @@
     },
     "publish-issue": {
       "apiName": "publish-issue",
-      "description": "Marks a newsletter issue as published and sets the publishedAt timestamp.",
+      "description": "Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live.",
       "displayName": "Publish Issue",
       "operations": [
         {
@@ -354,21 +381,12 @@
         }
       ],
       "parameters": {
-        "appviewId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AppviewId",
-          "required": false,
-          "typeClasses": []
-        },
-        "collectionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CollectionId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -387,6 +405,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -461,30 +488,21 @@
           "required": false,
           "typeClasses": []
         },
-        "issueId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IssueId",
-          "required": true,
-          "typeClasses": []
-        },
         "issueNumber": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "IssueNumber",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "predicateId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PredicateId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -497,13 +515,13 @@
           "required": true,
           "typeClasses": []
         },
-        "slug": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Slug",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "title": {
@@ -532,6 +550,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "wordCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "WordCount",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-issue",
@@ -539,7 +566,7 @@
     },
     "refresh-appview": {
       "apiName": "refresh-appview",
-      "description": "Triggers a re-render of the appview projection and updates renderedAt timestamp.",
+      "description": "Triggers a re-render of the appview projection, updating renderedAt and cache metrics.",
       "displayName": "Refresh Appview",
       "operations": [
         {
@@ -557,12 +584,30 @@
           "required": true,
           "typeClasses": []
         },
-        "cacheDurationMs": {
+        "cacheTtlSeconds": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "CacheDurationMs",
+          "displayName": "CacheTtlSeconds",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "coverageRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CoverageRatio",
           "required": false,
           "typeClasses": []
         },
@@ -581,6 +626,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -646,12 +700,21 @@
             }
           }
         },
-        "isReadOnly": {
+        "isLive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReadOnly",
+          "displayName": "IsLive",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -664,13 +727,13 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceRecordType": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceRecordType",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -690,15 +753,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "viewName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ViewName",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.refresh-appview",
@@ -706,7 +760,7 @@
     },
     "register-collection": {
       "apiName": "register-collection",
-      "description": "Creates or updates an archive collection record with its DID subject binding.",
+      "description": "Registers a new archive collection and initializes its issue count and storage tracking.",
       "displayName": "Register Collection",
       "operations": [
         {
@@ -715,13 +769,13 @@
         }
       ],
       "parameters": {
-        "collectionId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CollectionId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "collectionName": {
@@ -742,21 +796,21 @@
           "required": true,
           "typeClasses": []
         },
-        "didSubject": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DidSubject",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -831,13 +885,49 @@
           "required": false,
           "typeClasses": []
         },
-        "totalIssues": {
+        "issueCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "TotalIssues",
+          "displayName": "IssueCount",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "storageBytes": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "StorageBytes",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -865,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-newsletter under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AppviewRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -984,11 +1066,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "projectedIssues",
-          "cardinality": "MANY",
-          "displayName": "projectedIssues",
-          "linkTypeRid": "ri.AppviewRecord.appview-projects-record.NewsletterIssue",
+          "apiName": "projectedIssue",
+          "cardinality": "ONE",
+          "displayName": "projectedIssue",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.NewsletterIssue.issue-projected-by-appview.AppviewRecord",
           "objectTypeApiName": "NewsletterIssue",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "evaluatedPredicate",
+          "cardinality": "ONE",
+          "displayName": "evaluatedPredicate",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ValidationPredicate.predicate-evaluated-by-appview.AppviewRecord",
+          "objectTypeApiName": "ValidationPredicate",
           "status": "ACTIVE"
         }
       ],
@@ -996,7 +1088,7 @@
         "aliases": [],
         "apiName": "AppviewRecord",
         "datasources": [],
-        "description": "A read-only appview projection record surfaced from the edge appview for UI consumption.",
+        "description": "A read-only projection record surfaced by the edge appview, representing the public-facing view of newsletter content.",
         "displayName": "Appview Record",
         "icon": {
           "color": "#2D72D2",
@@ -1004,7 +1096,7 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "appviewId",
+        "primaryKey": "entityId",
         "properties": {
           "appviewId": {
             "dataType": {
@@ -1018,12 +1110,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cacheDurationMs": {
+          "cacheTtlSeconds": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "CacheDurationMs",
-            "rid": "ri.AppviewRecord.cacheDurationMs",
+            "displayName": "CacheTtlSeconds",
+            "rid": "ri.AppviewRecord.cacheTtlSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AppviewRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coverageRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CoverageRatio",
+            "rid": "ri.AppviewRecord.coverageRatio",
             "status": {
               "type": "active"
             },
@@ -1054,6 +1170,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AppviewRecord.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1078,12 +1206,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReadOnly": {
+          "isLive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReadOnly",
-            "rid": "ri.AppviewRecord.isReadOnly",
+            "displayName": "IsLive",
+            "rid": "ri.AppviewRecord.isLive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AppviewRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1102,12 +1242,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceRecordType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceRecordType",
-            "rid": "ri.AppviewRecord.sourceRecordType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AppviewRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1137,30 +1277,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "viewName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ViewName",
-            "rid": "ri.AppviewRecord.viewName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AppviewRecord",
         "status": "ACTIVE",
-        "titleProperty": "appviewId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ArchiveCollection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1169,10 +1297,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "issues",
+          "apiName": "archivedIssues",
           "cardinality": "MANY",
-          "displayName": "issues",
-          "linkTypeRid": "ri.ArchiveCollection.collection-holds-issue.NewsletterIssue",
+          "displayName": "archivedIssues",
+          "linkTypeRid": "ri.ArchiveCollection.collection-archives-issue.NewsletterIssue",
           "objectTypeApiName": "NewsletterIssue",
           "status": "ACTIVE"
         }
@@ -1181,7 +1309,7 @@
         "aliases": [],
         "apiName": "ArchiveCollection",
         "datasources": [],
-        "description": "Top-level collection record that groups newsletter issues under a named archive namespace.",
+        "description": "A named collection grouping newsletter issues for archival and retrieval purposes.",
         "displayName": "Archive Collection",
         "icon": {
           "color": "#2D72D2",
@@ -1189,14 +1317,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "collectionId",
+        "primaryKey": "entityId",
         "properties": {
-          "collectionId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CollectionId",
-            "rid": "ri.ArchiveCollection.collectionId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArchiveCollection.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1227,24 +1355,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "didSubject": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DidSubject",
-            "rid": "ri.ArchiveCollection.didSubject",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ArchiveCollection.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ArchiveCollection.entityId",
             "status": {
               "type": "active"
             },
@@ -1287,12 +1415,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalIssues": {
+          "issueCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "TotalIssues",
-            "rid": "ri.ArchiveCollection.totalIssues",
+            "displayName": "IssueCount",
+            "rid": "ri.ArchiveCollection.issueCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArchiveCollection.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.ArchiveCollection.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArchiveCollection.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storageBytes": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "StorageBytes",
+            "rid": "ri.ArchiveCollection.storageBytes",
             "status": {
               "type": "active"
             },
@@ -1326,14 +1502,14 @@
         },
         "rid": "ri.ArchiveCollection",
         "status": "ACTIVE",
-        "titleProperty": "collectionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "NewsletterIssue": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1350,30 +1526,38 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "parentCollection",
+          "apiName": "appviewProjections",
+          "cardinality": "MANY",
+          "displayName": "appviewProjections",
+          "linkTypeRid": "ri.NewsletterIssue.issue-projected-by-appview.AppviewRecord",
+          "objectTypeApiName": "AppviewRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "containingCollection",
           "cardinality": "ONE",
-          "displayName": "parentCollection",
-          "foreignKeyPropertyApiName": "collectionId",
-          "linkTypeRid": "ri.ArchiveCollection.collection-holds-issue.NewsletterIssue",
+          "displayName": "containingCollection",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ArchiveCollection.collection-archives-issue.NewsletterIssue",
           "objectTypeApiName": "ArchiveCollection",
           "status": "ACTIVE"
         },
         {
-          "apiName": "applyingPredicate",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "applyingPredicate",
-          "foreignKeyPropertyApiName": "predicateId",
-          "linkTypeRid": "ri.ValidationPredicate.predicate-validates-record.NewsletterIssue",
-          "objectTypeApiName": "ValidationPredicate",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.newsletter-archive-to-repository-anchor.NewsletterIssue",
+          "objectTypeApiName": "gov.RepositoryAnchor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceRecord",
+          "apiName": "canonicalDomain",
           "cardinality": "ONE",
-          "displayName": "sourceRecord",
-          "foreignKeyPropertyApiName": "appviewId",
-          "linkTypeRid": "ri.AppviewRecord.appview-projects-record.NewsletterIssue",
-          "objectTypeApiName": "AppviewRecord",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.newsletter-archive-to-canonical-parent.NewsletterIssue",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1381,7 +1565,7 @@
         "aliases": [],
         "apiName": "NewsletterIssue",
         "datasources": [],
-        "description": "A published newsletter issue (号) stored as an AT PDS record, representing one edition of the newsletter archive.",
+        "description": "A published newsletter issue (gou) record stored as an AT PDS record, representing one edition of the public newsletter archive.",
         "displayName": "Newsletter Issue",
         "icon": {
           "color": "#2D72D2",
@@ -1389,26 +1573,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "issueId",
+        "primaryKey": "entityId",
         "properties": {
-          "appviewId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AppviewId",
-            "rid": "ri.NewsletterIssue.appviewId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "collectionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CollectionId",
-            "rid": "ri.NewsletterIssue.collectionId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NewsletterIssue.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1433,6 +1605,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.NewsletterIssue.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.NewsletterIssue.entityId",
             "status": {
               "type": "active"
             },
@@ -1475,18 +1659,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issueId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IssueId",
-            "rid": "ri.NewsletterIssue.issueId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "issueNumber": {
             "dataType": {
               "type": "integer"
@@ -1499,12 +1671,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "predicateId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PredicateId",
-            "rid": "ri.NewsletterIssue.predicateId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NewsletterIssue.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1523,12 +1695,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "slug": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Slug",
-            "rid": "ri.NewsletterIssue.slug",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NewsletterIssue.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1570,18 +1742,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "wordCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "WordCount",
+            "rid": "ri.NewsletterIssue.wordCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.NewsletterIssue",
         "status": "ACTIVE",
-        "titleProperty": "issueId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "NewsletterSection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1593,9 +1777,17 @@
           "apiName": "parentIssue",
           "cardinality": "ONE",
           "displayName": "parentIssue",
-          "foreignKeyPropertyApiName": "issueId",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.NewsletterIssue.issue-contains-section.NewsletterSection",
           "objectTypeApiName": "NewsletterIssue",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "applyingPredicates",
+          "cardinality": "MANY",
+          "displayName": "applyingPredicates",
+          "linkTypeRid": "ri.NewsletterSection.section-validated-by-predicate.ValidationPredicate",
+          "objectTypeApiName": "ValidationPredicate",
           "status": "ACTIVE"
         }
       ],
@@ -1603,7 +1795,7 @@
         "aliases": [],
         "apiName": "NewsletterSection",
         "datasources": [],
-        "description": "A section (節) within a newsletter issue, stored as an AT PDS record and validated against kotoba predicates.",
+        "description": "A single section (setsu) within a newsletter issue, containing editorial content blocks and metadata.",
         "displayName": "Newsletter Section",
         "icon": {
           "color": "#2D72D2",
@@ -1611,14 +1803,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sectionId",
+        "primaryKey": "entityId",
         "properties": {
-          "bodyContent": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BodyContent",
-            "rid": "ri.NewsletterSection.bodyContent",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NewsletterSection.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "charCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CharCount",
+            "rid": "ri.NewsletterSection.charCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentDigest",
+            "rid": "ri.NewsletterSection.contentDigest",
             "status": {
               "type": "active"
             },
@@ -1649,6 +1865,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.NewsletterSection.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1673,18 +1901,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasFootnotes": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasFootnotes",
-            "rid": "ri.NewsletterSection.hasFootnotes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "heading": {
             "dataType": {
               "type": "string"
@@ -1697,36 +1913,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issueId": {
+          "isDraft": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "IssueId",
-            "rid": "ri.NewsletterSection.issueId",
+            "displayName": "IsDraft",
+            "rid": "ri.NewsletterSection.isDraft",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderIndex": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NewsletterSection.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NewsletterSection.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sectionOrder": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "OrderIndex",
-            "rid": "ri.NewsletterSection.orderIndex",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sectionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SectionId",
-            "rid": "ri.NewsletterSection.sectionId",
+            "displayName": "SectionOrder",
+            "rid": "ri.NewsletterSection.sectionOrder",
             "status": {
               "type": "active"
             },
@@ -1756,30 +1984,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "wordCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "WordCount",
-            "rid": "ri.NewsletterSection.wordCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.NewsletterSection",
         "status": "ACTIVE",
-        "titleProperty": "sectionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ValidationPredicate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1788,11 +2004,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "validatedIssues",
+          "apiName": "validatedSection",
+          "cardinality": "ONE",
+          "displayName": "validatedSection",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.NewsletterSection.section-validated-by-predicate.ValidationPredicate",
+          "objectTypeApiName": "NewsletterSection",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "evaluatingAppviews",
           "cardinality": "MANY",
-          "displayName": "validatedIssues",
-          "linkTypeRid": "ri.ValidationPredicate.predicate-validates-record.NewsletterIssue",
-          "objectTypeApiName": "NewsletterIssue",
+          "displayName": "evaluatingAppviews",
+          "linkTypeRid": "ri.ValidationPredicate.predicate-evaluated-by-appview.AppviewRecord",
+          "objectTypeApiName": "AppviewRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1800,7 +2025,7 @@
         "aliases": [],
         "apiName": "ValidationPredicate",
         "datasources": [],
-        "description": "A kotoba validation predicate definition (e.g. isSlug, isU) used to verify record conformance.",
+        "description": "A rule that governs admission of newsletter content into the archive, binding VALIDATE_ONLY to VALIDATE_AND_EXECUTE modes.",
         "displayName": "Validation Predicate",
         "icon": {
           "color": "#2D72D2",
@@ -1808,14 +2033,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "predicateId",
+        "primaryKey": "entityId",
         "properties": {
-          "appliesToType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AppliesToType",
-            "rid": "ri.ValidationPredicate.appliesToType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ValidationPredicate.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1834,24 +2059,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "description": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Description",
-            "rid": "ri.ValidationPredicate.description",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ValidationPredicate.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ValidationPredicate.entityId",
             "status": {
               "type": "active"
             },
@@ -1882,18 +2107,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isStrict": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsStrict",
-            "rid": "ri.ValidationPredicate.isStrict",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastEvaluatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1906,12 +2119,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "predicateId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PredicateId",
-            "rid": "ri.ValidationPredicate.predicateId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ValidationPredicate.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1924,6 +2137,30 @@
             },
             "displayName": "PredicateName",
             "rid": "ri.ValidationPredicate.predicateName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ValidationPredicate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.ValidationPredicate.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1957,57 +2194,179 @@
         },
         "rid": "ri.ValidationPredicate",
         "status": "ACTIVE",
-        "titleProperty": "predicateId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "newsletterArchiveGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "newsletterArchiveGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.newsletter-archive-to-repository-anchor.NewsletterIssue",
+          "objectTypeApiName": "NewsletterIssue",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "newsletterArchiveDomainItems",
+          "cardinality": "MANY",
+          "displayName": "newsletterArchiveDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.newsletter-archive-to-canonical-parent.NewsletterIssue",
+          "objectTypeApiName": "NewsletterIssue",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiNewsletter",
-    "description": "Ontology for the public newsletter issue archive — issue and section records surfaced as read-only AT PDS views with validation predicates.",
-    "displayName": "Newsletter Public Issue Archive",
+    "description": "Public newsletter issue archive ontology modelling issue records, sections, validation predicates, appview projections, and archive collections for the cloud-itonami newsletter publishing pipeline.",
+    "displayName": "Newsletter Issue Archive",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-newsletter-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

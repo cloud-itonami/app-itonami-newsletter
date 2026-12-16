@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-newsletter under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,24 +128,24 @@ export const objNewsletterIssue = defineObject({
   apiName: "NewsletterIssue",
   displayName: "Newsletter Issue",
   pluralDisplayName: "Newsletter Issues",
-  description: "A published newsletter issue (号) stored as an AT PDS record, representing one edition of the newsletter archive.",
-  primaryKeyPropertyApiName: "issueId",
-  titlePropertyApiName: "issueId",
+  description: "A published newsletter issue (gou) record stored as an AT PDS record, representing one edition of the public newsletter archive.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    issueId: str(),
-    slug: str(),
+    entityId: str(),
+    issueNumber: int(),
     title: str(),
     publishedAt: ts(),
-    issueNumber: int(),
     isArchived: bool(),
-    collectionId: str(),
-    predicateId: str(),
-    appviewId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    wordCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -111,45 +155,24 @@ export const objNewsletterSection = defineObject({
   apiName: "NewsletterSection",
   displayName: "Newsletter Section",
   pluralDisplayName: "Newsletter Sections",
-  description: "A section (節) within a newsletter issue, stored as an AT PDS record and validated against kotoba predicates.",
-  primaryKeyPropertyApiName: "sectionId",
-  titlePropertyApiName: "sectionId",
+  description: "A single section (setsu) within a newsletter issue, containing editorial content blocks and metadata.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    sectionId: str(),
+    entityId: str(),
+    sectionOrder: int(),
     heading: str(),
-    bodyContent: str(),
-    orderIndex: int(),
-    wordCount: int(),
-    hasFootnotes: bool(),
-    issueId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objArchiveCollection = defineObject({
-  apiName: "ArchiveCollection",
-  displayName: "Archive Collection",
-  pluralDisplayName: "Archive Collections",
-  description: "Top-level collection record that groups newsletter issues under a named archive namespace.",
-  primaryKeyPropertyApiName: "collectionId",
-  titlePropertyApiName: "collectionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    collectionId: str(),
-    collectionName: str(),
-    didSubject: str(),
-    totalIssues: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contentDigest: str(),
+    charCount: int(),
+    isDraft: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,21 +182,22 @@ export const objValidationPredicate = defineObject({
   apiName: "ValidationPredicate",
   displayName: "Validation Predicate",
   pluralDisplayName: "Validation Predicates",
-  description: "A kotoba validation predicate definition (e.g. isSlug, isU) used to verify record conformance.",
-  primaryKeyPropertyApiName: "predicateId",
-  titlePropertyApiName: "predicateId",
+  description: "A rule that governs admission of newsletter content into the archive, binding VALIDATE_ONLY to VALIDATE_AND_EXECUTE modes.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    predicateId: str(),
+    entityId: str(),
     predicateName: str(),
-    description: str(),
-    appliesToType: str(),
-    isStrict: bool(),
     lastEvaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,21 +207,51 @@ export const objAppviewRecord = defineObject({
   apiName: "AppviewRecord",
   displayName: "Appview Record",
   pluralDisplayName: "Appview Records",
-  description: "A read-only appview projection record surfaced from the edge appview for UI consumption.",
-  primaryKeyPropertyApiName: "appviewId",
-  titlePropertyApiName: "appviewId",
+  description: "A read-only projection record surfaced by the edge appview, representing the public-facing view of newsletter content.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     appviewId: str(),
-    viewName: str(),
-    sourceRecordType: str(),
     renderedAt: ts(),
-    isReadOnly: bool(),
-    cacheDurationMs: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isLive: bool(),
+    cacheTtlSeconds: int(),
+    coverageRatio: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objArchiveCollection = defineObject({
+  apiName: "ArchiveCollection",
+  displayName: "Archive Collection",
+  pluralDisplayName: "Archive Collections",
+  description: "A named collection grouping newsletter issues for archival and retrieval purposes.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    collectionName: str(),
+    registeredAt: ts(),
+    issueCount: int(),
+    isActive: bool(),
+    storageBytes: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -223,87 +277,156 @@ export const linkIssueContainsSection = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "issueId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCollectionHoldsIssue = defineLink({
-  apiName: "collectionHoldsIssue",
+export const linkSectionValidatedByPredicate = defineLink({
+  apiName: "sectionValidatedByPredicate",
+  one: {
+    object: objNewsletterSection,
+    metadata: {
+      apiName: "applyingPredicates",
+      displayName: "applyingPredicates",
+      pluralDisplayName: "applyingPredicates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objValidationPredicate,
+    metadata: {
+      apiName: "validatedSection",
+      displayName: "validatedSection",
+      pluralDisplayName: "validatedSection",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkIssueProjectedByAppview = defineLink({
+  apiName: "issueProjectedByAppview",
+  one: {
+    object: objNewsletterIssue,
+    metadata: {
+      apiName: "appviewProjections",
+      displayName: "appviewProjections",
+      pluralDisplayName: "appviewProjections",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppviewRecord,
+    metadata: {
+      apiName: "projectedIssue",
+      displayName: "projectedIssue",
+      pluralDisplayName: "projectedIssue",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCollectionArchivesIssue = defineLink({
+  apiName: "collectionArchivesIssue",
   one: {
     object: objArchiveCollection,
     metadata: {
-      apiName: "issues",
-      displayName: "issues",
-      pluralDisplayName: "issues",
+      apiName: "archivedIssues",
+      displayName: "archivedIssues",
+      pluralDisplayName: "archivedIssues",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objNewsletterIssue,
     metadata: {
-      apiName: "parentCollection",
-      displayName: "parentCollection",
-      pluralDisplayName: "parentCollection",
+      apiName: "containingCollection",
+      displayName: "containingCollection",
+      pluralDisplayName: "containingCollection",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "collectionId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPredicateValidatesRecord = defineLink({
-  apiName: "predicateValidatesRecord",
+export const linkPredicateEvaluatedByAppview = defineLink({
+  apiName: "predicateEvaluatedByAppview",
   one: {
     object: objValidationPredicate,
     metadata: {
-      apiName: "validatedIssues",
-      displayName: "validatedIssues",
-      pluralDisplayName: "validatedIssues",
+      apiName: "evaluatingAppviews",
+      displayName: "evaluatingAppviews",
+      pluralDisplayName: "evaluatingAppviews",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objNewsletterIssue,
-    metadata: {
-      apiName: "applyingPredicate",
-      displayName: "applyingPredicate",
-      pluralDisplayName: "applyingPredicate",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "predicateId",
-});
-
-export const linkAppviewProjectsRecord = defineLink({
-  apiName: "appviewProjectsRecord",
-  one: {
     object: objAppviewRecord,
     metadata: {
-      apiName: "projectedIssues",
-      displayName: "projectedIssues",
-      pluralDisplayName: "projectedIssues",
+      apiName: "evaluatedPredicate",
+      displayName: "evaluatedPredicate",
+      pluralDisplayName: "evaluatedPredicate",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "newsletterArchiveToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "newsletterArchiveGovernedRecords",
+      displayName: "newsletterArchiveGovernedRecords",
+      pluralDisplayName: "newsletterArchiveGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objNewsletterIssue,
     metadata: {
-      apiName: "sourceRecord",
-      displayName: "sourceRecord",
-      pluralDisplayName: "sourceRecord",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "appviewId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "newsletterArchiveToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "newsletterArchiveDomainItems",
+      displayName: "newsletterArchiveDomainItems",
+      pluralDisplayName: "newsletterArchiveDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objNewsletterIssue,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPublishIssue = defineCreateObjectAction({
   objectType: objNewsletterIssue,
   apiName: "publish-issue",
   displayName: "Publish Issue",
-  description: "Marks a newsletter issue as published and sets the publishedAt timestamp.",
+  description: "Publishes a newsletter issue to the public archive, setting publishedAt and marking it as live.",
   status: "active",
   parameterConfiguration: {
-    issueId: reqStr(),
-    slug: reqStr(),
+    entityId: reqStr(),
+    issueNumber: reqInt(),
     title: reqStr(),
     publishedAt: reqTs(),
     egressPermitted: reqBool(),
@@ -318,32 +441,13 @@ export const actionArchiveSection = defineCreateObjectAction({
   objectType: objNewsletterSection,
   apiName: "archive-section",
   displayName: "Archive Section",
-  description: "Flags a section as archived and removes it from active rendering.",
+  description: "Moves a section into the archive state, computing its content digest and marking it non-draft.",
   status: "active",
   parameterConfiguration: {
-    sectionId: reqStr(),
+    entityId: reqStr(),
+    sectionOrder: reqInt(),
     heading: reqStr(),
-    bodyContent: reqStr(),
-    orderIndex: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterCollection = defineCreateObjectAction({
-  objectType: objArchiveCollection,
-  apiName: "register-collection",
-  displayName: "Register Collection",
-  description: "Creates or updates an archive collection record with its DID subject binding.",
-  status: "active",
-  parameterConfiguration: {
-    collectionId: reqStr(),
-    collectionName: reqStr(),
-    didSubject: reqStr(),
-    totalIssues: reqInt(),
+    contentDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,13 +460,13 @@ export const actionEvaluatePredicate = defineCreateObjectAction({
   objectType: objValidationPredicate,
   apiName: "evaluate-predicate",
   displayName: "Evaluate Predicate",
-  description: "Runs a validation predicate against a target record and updates lastEvaluatedAt.",
+  description: "Runs a validation predicate against a section, updating lastEvaluatedAt and execution mode.",
   status: "active",
   parameterConfiguration: {
-    predicateId: reqStr(),
+    entityId: reqStr(),
     predicateName: reqStr(),
-    description: reqStr(),
-    appliesToType: reqStr(),
+    lastEvaluatedAt: reqTs(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,13 +479,32 @@ export const actionRefreshAppview = defineCreateObjectAction({
   objectType: objAppviewRecord,
   apiName: "refresh-appview",
   displayName: "Refresh Appview",
-  description: "Triggers a re-render of the appview projection and updates renderedAt timestamp.",
+  description: "Triggers a re-render of the appview projection, updating renderedAt and cache metrics.",
   status: "active",
   parameterConfiguration: {
+    entityId: reqStr(),
     appviewId: reqStr(),
-    viewName: reqStr(),
-    sourceRecordType: reqStr(),
     renderedAt: reqTs(),
+    isLive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterCollection = defineCreateObjectAction({
+  objectType: objArchiveCollection,
+  apiName: "register-collection",
+  displayName: "Register Collection",
+  description: "Registers a new archive collection and initializes its issue count and storage tracking.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    collectionName: reqStr(),
+    registeredAt: reqTs(),
+    issueCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

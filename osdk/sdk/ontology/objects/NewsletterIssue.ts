@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { NewsletterSection } from './NewsletterSection.js';
-import type { ArchiveCollection } from './ArchiveCollection.js';
-import type { ValidationPredicate } from './ValidationPredicate.js';
 import type { AppviewRecord } from './AppviewRecord.js';
+import type { ArchiveCollection } from './ArchiveCollection.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,42 +21,37 @@ import type {
 
 export namespace NewsletterIssue {
   export type PropertyKeys =
-    | 'appviewId'
-    | 'collectionId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isArchived'
-    | 'issueId'
     | 'issueNumber'
-    | 'predicateId'
+    | 'ontologyVerificationState'
     | 'publishedAt'
-    | 'slug'
+    | 'repositoryAnchorId'
     | 'title'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wordCount';
 
   export interface Links {
-    readonly applyingPredicate: $SingleLinkAccessor<ValidationPredicate>;
-    readonly parentCollection: $SingleLinkAccessor<ArchiveCollection>;
+    readonly appviewProjections: AppviewRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly containingCollection: $SingleLinkAccessor<ArchiveCollection>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly sections: NewsletterSection.ObjectSet;
-    readonly sourceRecord: $SingleLinkAccessor<AppviewRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppviewId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appviewId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CollectionId'
-     */
-    readonly collectionId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +64,12 @@ export namespace NewsletterIssue {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -89,21 +91,15 @@ export namespace NewsletterIssue {
     /**
      *   property status: active
      *
-     *   display name: 'IssueId'
-     */
-    readonly issueId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'IssueNumber'
      */
     readonly issueNumber: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PredicateId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly predicateId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -113,9 +109,9 @@ export namespace NewsletterIssue {
     /**
      *   property status: active
      *
-     *   display name: 'Slug'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly slug: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,6 +130,12 @@ export namespace NewsletterIssue {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WordCount'
+     */
+    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -155,16 +157,16 @@ export interface NewsletterIssue extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'NewsletterIssue';
-  primaryKeyApiName: 'issueId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: NewsletterIssue.ObjectSet;
     props: NewsletterIssue.Props;
     linksType: NewsletterIssue.Links;
     strictProps: NewsletterIssue.StrictProps;
-    requiredProps: 'issueId';
+    requiredProps: 'entityId';
     apiName: 'NewsletterIssue';
-    description: 'A published newsletter issue (号) stored as an AT PDS record, representing one edition of the newsletter archive.';
+    description: 'A published newsletter issue (gou) record stored as an AT PDS record, representing one edition of the public newsletter archive.';
     displayName: 'Newsletter Issue';
     icon: {
       type: 'blueprint';
@@ -173,33 +175,28 @@ export interface NewsletterIssue extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applyingPredicate: $ObjectMetadata.Link<ValidationPredicate, false>;
-      parentCollection: $ObjectMetadata.Link<ArchiveCollection, false>;
+      appviewProjections: $ObjectMetadata.Link<AppviewRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      containingCollection: $ObjectMetadata.Link<ArchiveCollection, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       sections: $ObjectMetadata.Link<NewsletterSection, true>;
-      sourceRecord: $ObjectMetadata.Link<AppviewRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'issueId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AppviewId'
+       *   display name: 'CanonicalTargetId'
        */
-      appviewId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CollectionId'
-       */
-      collectionId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +209,12 @@ export interface NewsletterIssue extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,21 +236,15 @@ export interface NewsletterIssue extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssueId'
-       */
-      issueId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IssueNumber'
        */
       issueNumber: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PredicateId'
+       *   display name: 'OntologyVerificationState'
        */
-      predicateId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -257,9 +254,9 @@ export interface NewsletterIssue extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Slug'
+       *   display name: 'RepositoryAnchorId'
        */
-      slug: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -278,10 +275,16 @@ export interface NewsletterIssue extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WordCount'
+       */
+      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.NewsletterIssue';
     status: 'ACTIVE';
-    titleProperty: 'issueId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -291,7 +294,7 @@ export const NewsletterIssue = {
   type: 'object',
   apiName: 'NewsletterIssue',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'issueId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.NewsletterIssue',
